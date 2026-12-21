@@ -1,0 +1,3510 @@
+{
+  "title": "SRNE Solar",
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "browser",
+  "tags": [
+    "solar",
+    "srne",
+    "energy"
+  ],
+  "editable": true,
+  "refresh": "30s",
+  "time": {
+    "from": "now/d",
+    "to": "now"
+  },
+  "description": "Daily figures use the selected end time and browser UTC offset. Match the browser time zone to the inverter clock. Last 30 days includes today.",
+  "panels": [
+    {
+      "id": 7,
+      "title": "Power over time",
+      "description": "Negative battery power means charging. Positive grid power means import. Dashed line estimates unused solar against the highest output at this time over the preceding seven days. It requires battery ≥99%, active PV and both grid and battery within 50 W of idle. Weather and missing history can distort this estimate.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "type": "timeseries",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "((srne_pv_watts{job=\"$job\",instance=\"$instance\"}) and (srne_read_success{job=\"$job\",instance=\"$instance\"} == 1 and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80))) / 1000",
+          "legendFormat": "Solar",
+          "instant": false,
+          "range": true,
+          "interval": "30s",
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "((srne_home_watts{job=\"$job\",instance=\"$instance\"}) and (srne_read_success{job=\"$job\",instance=\"$instance\"} == 1 and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80))) / 1000",
+          "legendFormat": "Home load",
+          "instant": false,
+          "range": true,
+          "interval": "30s",
+          "format": "time_series"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "((srne_battery_watts{job=\"$job\",instance=\"$instance\"}) and (srne_read_success{job=\"$job\",instance=\"$instance\"} == 1 and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80))) / 1000",
+          "legendFormat": "Battery",
+          "instant": false,
+          "range": true,
+          "interval": "30s",
+          "format": "time_series"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "((srne_grid_watts{job=\"$job\",instance=\"$instance\"}) and (srne_read_success{job=\"$job\",instance=\"$instance\"} == 1 and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80))) / 1000",
+          "legendFormat": "Grid",
+          "instant": false,
+          "range": true,
+          "interval": "30s",
+          "format": "time_series"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "(((clamp_min(max without (prior_day) (label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 1d, \"prior_day\", \"1\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 2d, \"prior_day\", \"2\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 3d, \"prior_day\", \"3\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 4d, \"prior_day\", \"4\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 5d, \"prior_day\", \"5\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 6d, \"prior_day\", \"6\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 7d, \"prior_day\", \"7\", \"\", \"\")) - srne_pv_watts{job=\"$job\",instance=\"$instance\"}, 0) and (srne_battery_soc_percent{job=\"$job\",instance=\"$instance\"} >= 99 and srne_pv_watts{job=\"$job\",instance=\"$instance\"} > 0 and abs(srne_grid_watts{job=\"$job\",instance=\"$instance\"}) <= 50 and abs(srne_battery_watts{job=\"$job\",instance=\"$instance\"}) <= 50 and (srne_read_success{job=\"$job\",instance=\"$instance\"} == 1 and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)))) > 0) and (srne_read_success{job=\"$job\",instance=\"$instance\"} == 1 and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80))) / 1000",
+          "legendFormat": "Unused solar · est.",
+          "instant": false,
+          "range": true,
+          "interval": "30s",
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 11
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatt",
+          "decimals": 2,
+          "noValue": "No data",
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "opacity",
+            "spanNulls": false,
+            "showPoints": "never",
+            "pointSize": 4,
+            "axisBorderShow": false,
+            "axisLabel": "",
+            "axisWidth": 68,
+            "axisGridShow": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Solar"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FFB340"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Home load"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Battery"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#38C99E"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Grid"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#B68AE9"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Unused solar · est."
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF754E"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    7,
+                    4
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "time"
+            },
+            "properties": [
+              {
+                "id": "custom.axisGridShow",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "maxDataPoints": 3200
+    },
+    {
+      "id": 8,
+      "title": "Battery state of charge",
+      "description": "A dot marks a recorded rise to 99% or above. Hover to see the time.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "type": "timeseries",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "srne_battery_soc_percent{job=\"$job\",instance=\"$instance\"} and (srne_read_success{job=\"$job\",instance=\"$instance\"} == 1 and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80))",
+          "legendFormat": "Battery level",
+          "instant": false,
+          "range": true,
+          "interval": "30s",
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "(srne_battery_soc_percent{job=\"$job\",instance=\"$instance\"} >= 99) and (srne_battery_soc_percent{job=\"$job\",instance=\"$instance\"} offset 30s < 99) and (srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} offset 30s <= 82) and (srne_read_success{job=\"$job\",instance=\"$instance\"} == 1 and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80))",
+          "legendFormat": "Full · 99%+",
+          "instant": false,
+          "range": true,
+          "interval": "30s",
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 24,
+        "h": 7
+      },
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 0,
+          "noValue": "No data",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 24,
+            "gradientMode": "opacity",
+            "spanNulls": false,
+            "showPoints": "never",
+            "pointSize": 4,
+            "axisBorderShow": false,
+            "axisWidth": 68,
+            "axisLabel": "",
+            "thresholdsStyle": {
+              "mode": "dashed"
+            },
+            "axisGridShow": false
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "#70C9D4",
+                "value": 99
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Battery level"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#39BCCB"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Full · 99%+"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9BF4F7"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 8
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "time"
+            },
+            "properties": [
+              {
+                "id": "custom.axisGridShow",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "maxDataPoints": 3200
+    },
+    {
+      "type": "text",
+      "id": 29,
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 2
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "### Today"
+      }
+    },
+    {
+      "type": "text",
+      "id": 30,
+      "title": "",
+      "transparent": true,
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 2
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "### Last 30 days"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 33,
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Inverter solar production.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h])) and (floor((last_over_time(srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"}[24h]) + (${boundary:raw} - 1)) / 86400) == scalar(floor(vector((time() + (${boundary:raw} - 1)) / 86400))))",
+          "legendFormat": "Solar harvest",
+          "instant": true,
+          "range": false,
+          "interval": "30s",
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "values": false
+        },
+        "orientation": "vertical",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 16,
+          "valueSize": 28
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:kWh",
+          "decimals": 1,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFB340"
+          },
+          "displayName": "Solar harvest"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 34,
+      "title": "",
+      "gridPos": {
+        "x": 6,
+        "y": 20,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Inverter load consumption.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h])) and (floor((last_over_time(srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"}[24h]) + (${boundary:raw} - 1)) / 86400) == scalar(floor(vector((time() + (${boundary:raw} - 1)) / 86400))))",
+          "legendFormat": "Home usage",
+          "instant": true,
+          "range": false,
+          "interval": "30s",
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "values": false
+        },
+        "orientation": "vertical",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 16,
+          "valueSize": 28
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:kWh",
+          "decimals": 1,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "displayName": "Home usage"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 39,
+      "title": "",
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Inverter solar production.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "((last_over_time(srne_pv_lifetime_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - (min_over_time((round(last_over_time(srne_pv_lifetime_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s),0.1))[29d:1d] offset -${boundary:raw}s) or (last_over_time(srne_pv_lifetime_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]))))) and (floor((last_over_time(srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"}[24h]) + (${boundary:raw} - 1)) / 86400) == scalar(floor(vector((time() + (${boundary:raw} - 1)) / 86400))))",
+          "legendFormat": "Solar harvest",
+          "instant": true,
+          "range": false,
+          "interval": "30s",
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "values": false
+        },
+        "orientation": "vertical",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 16,
+          "valueSize": 28
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:kWh",
+          "decimals": 1,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFB340"
+          },
+          "displayName": "Solar harvest"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 40,
+      "title": "",
+      "gridPos": {
+        "x": 18,
+        "y": 20,
+        "w": 6,
+        "h": 4
+      },
+      "description": "Inverter load consumption.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "((last_over_time(srne_load_lifetime_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - (min_over_time((round(last_over_time(srne_load_lifetime_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s),0.1))[29d:1d] offset -${boundary:raw}s) or (last_over_time(srne_load_lifetime_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]))))) and (floor((last_over_time(srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"}[24h]) + (${boundary:raw} - 1)) / 86400) == scalar(floor(vector((time() + (${boundary:raw} - 1)) / 86400))))",
+          "legendFormat": "Home usage",
+          "instant": true,
+          "range": false,
+          "interval": "30s",
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "values": false
+        },
+        "orientation": "vertical",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 16,
+          "valueSize": 28
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:kWh",
+          "decimals": 1,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794F2"
+          },
+          "displayName": "Home usage"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 35,
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 2
+      },
+      "description": "Usage minus grid supply and battery discharge, bounded by harvest.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "(((last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) + clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0) - abs(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0))) / 2)) and (floor((last_over_time(srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"}[24h]) + (${boundary:raw} - 1)) / 86400) == scalar(floor(vector((time() + (${boundary:raw} - 1)) / 86400))))",
+          "legendFormat": "Solar to home · est.",
+          "instant": true,
+          "range": false,
+          "interval": "30s",
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "values": false
+        },
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 15,
+          "valueSize": 19
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:kWh",
+          "decimals": 1,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8CD9E8"
+          },
+          "displayName": "Solar to home · est."
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 41,
+      "title": "",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 2
+      },
+      "description": "Usage minus grid supply and battery discharge, bounded by harvest.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "((((last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) + clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0) - abs(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0))) / 2) + (sum_over_time((((last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) + clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s),0) - abs(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s),0))) / 2))[29d:1d] offset -${boundary:raw}s) or (((last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) + clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0) - abs(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0))) / 2) * 0)))) and (floor((last_over_time(srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"}[24h]) + (${boundary:raw} - 1)) / 86400) == scalar(floor(vector((time() + (${boundary:raw} - 1)) / 86400))))",
+          "legendFormat": "Solar to home · est.",
+          "instant": true,
+          "range": false,
+          "interval": "30s",
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "values": false
+        },
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 15,
+          "valueSize": 19
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:kWh",
+          "decimals": 1,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8CD9E8"
+          },
+          "displayName": "Solar to home · est."
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 36,
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 12,
+        "h": 2
+      },
+      "description": "Remaining solar after home use and export, capped at measured charge.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "(((last_over_time(srne_charge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) + clamp_min(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - ((last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) + clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0) - abs(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0))) / 2) - last_over_time(srne_grid_export_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0) - abs(last_over_time(srne_charge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - clamp_min(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - ((last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) + clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0) - abs(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0))) / 2) - last_over_time(srne_grid_export_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0))) / 2)) and (floor((last_over_time(srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"}[24h]) + (${boundary:raw} - 1)) / 86400) == scalar(floor(vector((time() + (${boundary:raw} - 1)) / 86400))))",
+          "legendFormat": "Solar to battery · est.",
+          "instant": true,
+          "range": false,
+          "interval": "30s",
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "values": false
+        },
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 15,
+          "valueSize": 19
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:kWh",
+          "decimals": 1,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#38C99E"
+          },
+          "displayName": "Solar to battery · est."
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 42,
+      "title": "",
+      "gridPos": {
+        "x": 12,
+        "y": 26,
+        "w": 12,
+        "h": 2
+      },
+      "description": "Remaining solar after home use and export, capped at measured charge.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "((((last_over_time(srne_charge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) + clamp_min(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - ((last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) + clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0) - abs(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0))) / 2) - last_over_time(srne_grid_export_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0) - abs(last_over_time(srne_charge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - clamp_min(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - ((last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) + clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0) - abs(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0))) / 2) - last_over_time(srne_grid_export_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0))) / 2) + (sum_over_time((((last_over_time(srne_charge_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) + clamp_min(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - ((last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) + clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s),0) - abs(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s),0))) / 2) - last_over_time(srne_grid_export_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s),0) - abs(last_over_time(srne_charge_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - clamp_min(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - ((last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) + clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s),0) - abs(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s),0))) / 2) - last_over_time(srne_grid_export_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s),0))) / 2))[29d:1d] offset -${boundary:raw}s) or (((last_over_time(srne_charge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) + clamp_min(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - ((last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) + clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0) - abs(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0))) / 2) - last_over_time(srne_grid_export_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0) - abs(last_over_time(srne_charge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - clamp_min(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - ((last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) + clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0) - abs(last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - clamp_min(last_over_time(srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) - last_over_time(srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0))) / 2) - last_over_time(srne_grid_export_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]),0))) / 2) * 0)))) and (floor((last_over_time(srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"}[24h]) + (${boundary:raw} - 1)) / 86400) == scalar(floor(vector((time() + (${boundary:raw} - 1)) / 86400))))",
+          "legendFormat": "Solar to battery · est.",
+          "instant": true,
+          "range": false,
+          "interval": "30s",
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "values": false
+        },
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 15,
+          "valueSize": 19
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:kWh",
+          "decimals": 1,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#38C99E"
+          },
+          "displayName": "Solar to battery · est."
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 37,
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 2
+      },
+      "description": "Grid energy supplied directly to the load.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "(last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h])) and (floor((last_over_time(srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"}[24h]) + (${boundary:raw} - 1)) / 86400) == scalar(floor(vector((time() + (${boundary:raw} - 1)) / 86400))))",
+          "legendFormat": "Grid to home",
+          "instant": true,
+          "range": false,
+          "interval": "30s",
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "values": false
+        },
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 15,
+          "valueSize": 19
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:kWh",
+          "decimals": 1,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#B68AE9"
+          },
+          "displayName": "Grid to home"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 43,
+      "title": "",
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 2
+      },
+      "description": "Grid energy supplied directly to the load.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "((last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) + (sum_over_time((last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s))[29d:1d] offset -${boundary:raw}s) or (last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) * 0)))) and (floor((last_over_time(srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"}[24h]) + (${boundary:raw} - 1)) / 86400) == scalar(floor(vector((time() + (${boundary:raw} - 1)) / 86400))))",
+          "legendFormat": "Grid to home",
+          "instant": true,
+          "range": false,
+          "interval": "30s",
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "values": false
+        },
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 15,
+          "valueSize": 19
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:kWh",
+          "decimals": 1,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#B68AE9"
+          },
+          "displayName": "Grid to home"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 38,
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 12,
+        "h": 2
+      },
+      "description": "Estimated from recorded intervals with prior-day comparisons. Weather can affect the result.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "(sum_over_time((((clamp_min(max without (prior_day) (label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 1d, \"prior_day\", \"1\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 2d, \"prior_day\", \"2\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 3d, \"prior_day\", \"3\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 4d, \"prior_day\", \"4\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 5d, \"prior_day\", \"5\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 6d, \"prior_day\", \"6\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 7d, \"prior_day\", \"7\", \"\", \"\")) - srne_pv_watts{job=\"$job\",instance=\"$instance\"}, 0) and (srne_battery_soc_percent{job=\"$job\",instance=\"$instance\"} >= 99 and srne_pv_watts{job=\"$job\",instance=\"$instance\"} > 0 and abs(srne_grid_watts{job=\"$job\",instance=\"$instance\"}) <= 50 and abs(srne_battery_watts{job=\"$job\",instance=\"$instance\"}) <= 50 and (srne_read_success{job=\"$job\",instance=\"$instance\"} == 1 and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)))) or (srne_pv_watts{job=\"$job\",instance=\"$instance\"} * 0 and (srne_read_success{job=\"$job\",instance=\"$instance\"} == 1 and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)) and max without (prior_day) (label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 1d, \"prior_day\", \"1\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 2d, \"prior_day\", \"2\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 3d, \"prior_day\", \"3\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 4d, \"prior_day\", \"4\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 5d, \"prior_day\", \"5\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 6d, \"prior_day\", \"6\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 7d, \"prior_day\", \"7\", \"\", \"\")))) and (floor((srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} + (${boundary:raw} - 1)) / 86400) >= scalar(floor((srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} @ end() + (${boundary:raw} - 1)) / 86400)) - 0))[1d:30s]) / 120000) and (floor((last_over_time(srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"}[24h]) + (${boundary:raw} - 1)) / 86400) == scalar(floor(vector((time() + (${boundary:raw} - 1)) / 86400))))",
+          "legendFormat": "Unused solar · est.",
+          "instant": true,
+          "range": false,
+          "interval": "30s",
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "values": false
+        },
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 15,
+          "valueSize": 19
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:kWh",
+          "decimals": 1,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF754E"
+          },
+          "displayName": "Unused solar · est."
+        },
+        "overrides": []
+      }
+    },
+    {
+      "type": "stat",
+      "id": 44,
+      "title": "",
+      "gridPos": {
+        "x": 12,
+        "y": 30,
+        "w": 12,
+        "h": 2
+      },
+      "description": "Estimated from recorded intervals with prior-day comparisons. Weather can affect the result.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "(sum_over_time((((clamp_min(max without (prior_day) (label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 1d, \"prior_day\", \"1\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 2d, \"prior_day\", \"2\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 3d, \"prior_day\", \"3\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 4d, \"prior_day\", \"4\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 5d, \"prior_day\", \"5\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 6d, \"prior_day\", \"6\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 7d, \"prior_day\", \"7\", \"\", \"\")) - srne_pv_watts{job=\"$job\",instance=\"$instance\"}, 0) and (srne_battery_soc_percent{job=\"$job\",instance=\"$instance\"} >= 99 and srne_pv_watts{job=\"$job\",instance=\"$instance\"} > 0 and abs(srne_grid_watts{job=\"$job\",instance=\"$instance\"}) <= 50 and abs(srne_battery_watts{job=\"$job\",instance=\"$instance\"}) <= 50 and (srne_read_success{job=\"$job\",instance=\"$instance\"} == 1 and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)))) or (srne_pv_watts{job=\"$job\",instance=\"$instance\"} * 0 and (srne_read_success{job=\"$job\",instance=\"$instance\"} == 1 and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)) and max without (prior_day) (label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 1d, \"prior_day\", \"1\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 2d, \"prior_day\", \"2\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 3d, \"prior_day\", \"3\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 4d, \"prior_day\", \"4\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 5d, \"prior_day\", \"5\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 6d, \"prior_day\", \"6\", \"\", \"\") or label_replace(srne_pv_watts{job=\"$job\",instance=\"$instance\"} offset 7d, \"prior_day\", \"7\", \"\", \"\")))) and (floor((srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} + (${boundary:raw} - 1)) / 86400) >= scalar(floor((srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} @ end() + (${boundary:raw} - 1)) / 86400)) - 29))[30d:30s]) / 120000) and (floor((last_over_time(srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"}[24h]) + (${boundary:raw} - 1)) / 86400) == scalar(floor(vector((time() + (${boundary:raw} - 1)) / 86400))))",
+          "legendFormat": "Unused solar · est.",
+          "instant": true,
+          "range": false,
+          "interval": "30s",
+          "format": "time_series"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "values": false
+        },
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 15,
+          "valueSize": 19
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:kWh",
+          "decimals": 1,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FF754E"
+          },
+          "displayName": "Unused solar · est."
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 31,
+      "title": "Last 30 days · coverage",
+      "description": "Calendar span since the first lifetime baseline, dates with flow counters and dates with solar production. Partial days count.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "type": "stat",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "clamp_max(scalar(floor(vector((time() + (${boundary:raw} - 1)) / 86400))) - (min_over_time((floor((last_over_time(srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) + (${boundary:raw} - 1)) / 86400))[29d:1d] offset -${boundary:raw}s) or floor((srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} + (${boundary:raw} - 1)) / 86400)) + 1,30)",
+          "legendFormat": "Harvest and usage",
+          "instant": true,
+          "range": false,
+          "interval": "30s",
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "((count_over_time((last_over_time(srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s))[29d:1d] offset -${boundary:raw}s) or last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) * 0) + 1)",
+          "legendFormat": "Flow readings",
+          "instant": true,
+          "range": false,
+          "interval": "30s",
+          "format": "time_series"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "((count_over_time((last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[23h59m] offset ${boundary:raw}s) > 0)[29d:1d] offset -${boundary:raw}s) or last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) * 0) + (last_over_time(srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}[24h]) > bool 0))",
+          "legendFormat": "Days with solar production",
+          "instant": true,
+          "range": false,
+          "interval": "30s",
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 4
+      },
+      "options": {
+        "textMode": "value_and_name",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "values": false
+        },
+        "orientation": "auto",
+        "wideLayout": false,
+        "text": {
+          "titleSize": 13,
+          "valueSize": 18
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: / 30 days",
+          "decimals": 0,
+          "noValue": "—",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#B7CBDC"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 32,
+      "title": "Live readings and diagnostics",
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 1,
+          "title": "Solar now",
+          "description": "Total PV power reported by the inverter.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_pv_watts{job=\"$job\",instance=\"$instance\"} and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)",
+              "legendFormat": "Solar now",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 37,
+            "w": 4,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "watt",
+              "decimals": 0,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#FFBE45"
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 2,
+          "title": "Home load",
+          "description": "SRNE home load, channel C. Backup output is tracked separately.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_home_watts{job=\"$job\",instance=\"$instance\"} and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)",
+              "legendFormat": "Home load",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 4,
+            "y": 37,
+            "w": 4,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "watt",
+              "decimals": 0,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#67ABFF"
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 3,
+          "title": "Battery charge",
+          "description": "Inverter state of charge.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_battery_soc_percent{job=\"$job\",instance=\"$instance\"} and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)",
+              "legendFormat": "Battery charge",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 8,
+            "y": 37,
+            "w": 4,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "decimals": 0,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#52D4A0"
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 4,
+          "title": "Battery · + out / − in",
+          "description": "Estimated DC power from battery voltage × current. Battery is positive while discharging and negative while charging. Grid is positive for import and negative for export.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_battery_watts{job=\"$job\",instance=\"$instance\"} and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)",
+              "legendFormat": "Battery · + out / − in",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 37,
+            "w": 4,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "watt",
+              "decimals": 0,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#57D3E0"
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 5,
+          "title": "Grid · + in / − out",
+          "description": "Battery is positive while discharging and negative while charging. Grid is positive for import and negative for export.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_grid_watts{job=\"$job\",instance=\"$instance\"} and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)",
+              "legendFormat": "Grid · + in / − out",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 16,
+            "y": 37,
+            "w": 4,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "watt",
+              "decimals": 0,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#BB98FF"
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 6,
+          "title": "Logger",
+          "description": "Live requires a successful read within 80 seconds.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "(srne_read_success{job=\"$job\",instance=\"$instance\"} * (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < bool 80)) or (up{job=\"$job\",instance=\"$instance\"} * 0)",
+              "legendFormat": "Logger",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 20,
+            "y": 37,
+            "w": 4,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none",
+              "decimals": 0,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#52D4A0"
+              },
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Offline",
+                      "color": "red"
+                    },
+                    "1": {
+                      "text": "Live",
+                      "color": "green"
+                    }
+                  }
+                }
+              ]
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 9,
+          "title": "Solar today",
+          "description": "Daily energy counter from the inverter. Resets on its own clock.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"} and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)",
+              "legendFormat": "Solar today",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 50,
+            "w": 4,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "kwatth",
+              "decimals": 1,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#FFBE45"
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 10,
+          "title": "Load today",
+          "description": "Daily energy counter from the inverter. Resets on its own clock.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_load_today_kwh{job=\"$job\",instance=\"$instance\"} and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)",
+              "legendFormat": "Load today",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 4,
+            "y": 50,
+            "w": 4,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "kwatth",
+              "decimals": 1,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#67ABFF"
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 11,
+          "title": "Charged today",
+          "description": "Daily energy counter from the inverter. Resets on its own clock.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_charge_today_kwh{job=\"$job\",instance=\"$instance\"} and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)",
+              "legendFormat": "Charged today",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 8,
+            "y": 50,
+            "w": 4,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "kwatth",
+              "decimals": 1,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#52D4A0"
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 12,
+          "title": "Discharged today",
+          "description": "Daily energy counter from the inverter. Resets on its own clock.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"} and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)",
+              "legendFormat": "Discharged today",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 50,
+            "w": 4,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "kwatth",
+              "decimals": 1,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#57D3E0"
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 13,
+          "title": "Grid to load today",
+          "description": "Daily energy counter from the inverter. Resets on its own clock.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"} and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)",
+              "legendFormat": "Grid to load today",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 16,
+            "y": 50,
+            "w": 4,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "kwatth",
+              "decimals": 1,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#BB98FF"
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 14,
+          "title": "Export today",
+          "description": "Daily energy counter from the inverter. Resets on its own clock.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_grid_export_today_kwh{job=\"$job\",instance=\"$instance\"} and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)",
+              "legendFormat": "Export today",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 20,
+            "y": 50,
+            "w": 4,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "kwatth",
+              "decimals": 1,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#FF8174"
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 15,
+          "title": "Energy since midnight",
+          "description": "Daily counters reset on the inverter clock.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "timeseries",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_pv_today_kwh{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "Solar",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_load_today_kwh{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "Load",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_charge_today_kwh{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "Charged",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            },
+            {
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_discharge_today_kwh{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "Discharged",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            },
+            {
+              "refId": "E",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_grid_to_load_today_kwh{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "Grid to load",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 54,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "kwatth",
+              "decimals": 1,
+              "noValue": "No data",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "gradientMode": "opacity",
+                "spanNulls": false,
+                "showPoints": "auto",
+                "pointSize": 4,
+                "axisBorderShow": false,
+                "axisGridShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Solar"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#FFBE45"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Load"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#67ABFF"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Charged"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#52D4A0"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Discharged"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#57D3E0"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Grid to load"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#BB98FF"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byType",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisGridShow",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 16,
+          "title": "Solar inputs",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "timeseries",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_pv1_watts{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "PV 1",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_pv2_watts{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "PV 2",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 54,
+            "w": 12,
+            "h": 8
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "watt",
+              "decimals": 0,
+              "noValue": "No data",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "gradientMode": "opacity",
+                "spanNulls": false,
+                "showPoints": "auto",
+                "pointSize": 4,
+                "axisBorderShow": false,
+                "axisGridShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PV 1"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#FFBE45"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PV 2"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#FF8174"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byType",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisGridShow",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 17,
+          "title": "Battery voltage",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "timeseries",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_battery_volts{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "Inverter",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_bms_volts{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "BMS",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 62,
+            "w": 8,
+            "h": 8
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "volt",
+              "decimals": 1,
+              "noValue": "No data",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "gradientMode": "opacity",
+                "spanNulls": false,
+                "showPoints": "auto",
+                "pointSize": 4,
+                "axisBorderShow": false,
+                "axisGridShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Inverter"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#52D4A0"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "BMS"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#57D3E0"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byType",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisGridShow",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 18,
+          "title": "Battery current  ·  + discharge",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "timeseries",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_battery_amperes{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "Battery",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 8,
+            "y": 62,
+            "w": 8,
+            "h": 8
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "amp",
+              "decimals": 1,
+              "noValue": "No data",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "gradientMode": "opacity",
+                "spanNulls": false,
+                "showPoints": "auto",
+                "pointSize": 4,
+                "axisBorderShow": false,
+                "axisGridShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Battery"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#52D4A0"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byType",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisGridShow",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 19,
+          "title": "Temperature",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "timeseries",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_bms_temperature_celsius{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "Battery",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_dc_temperature_celsius{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "DC",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            },
+            {
+              "refId": "C",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_ac_temperature_celsius{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "AC",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            },
+            {
+              "refId": "D",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_transformer_temperature_celsius{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "Transformer",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 16,
+            "y": 62,
+            "w": 8,
+            "h": 8
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "celsius",
+              "decimals": 1,
+              "noValue": "No data",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "gradientMode": "opacity",
+                "spanNulls": false,
+                "showPoints": "auto",
+                "pointSize": 4,
+                "axisBorderShow": false,
+                "axisGridShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Battery"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#52D4A0"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "DC"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#67ABFF"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "AC"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#FFBE45"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Transformer"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#FF8174"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byType",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisGridShow",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 20,
+          "title": "AC voltage",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "timeseries",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_grid_volts{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "Grid",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_output_volts{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "Output",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 70,
+            "w": 8,
+            "h": 8
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "volt",
+              "decimals": 1,
+              "noValue": "No data",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "gradientMode": "opacity",
+                "spanNulls": false,
+                "showPoints": "auto",
+                "pointSize": 4,
+                "axisBorderShow": false,
+                "axisGridShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Grid"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#BB98FF"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Output"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#67ABFF"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byType",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisGridShow",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 21,
+          "title": "AC frequency",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "timeseries",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_grid_hertz{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "Grid",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_output_hertz{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "Output",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 8,
+            "y": 70,
+            "w": 8,
+            "h": 8
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "hertz",
+              "decimals": 2,
+              "noValue": "No data",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "gradientMode": "opacity",
+                "spanNulls": false,
+                "showPoints": "auto",
+                "pointSize": 4,
+                "axisBorderShow": false,
+                "axisGridShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Grid"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#BB98FF"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Output"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#67ABFF"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byType",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisGridShow",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 22,
+          "title": "Home and backup loads",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "timeseries",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_home_watts{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "Home",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_backup_watts{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "Backup",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 16,
+            "y": 70,
+            "w": 8,
+            "h": 8
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "watt",
+              "decimals": 0,
+              "noValue": "No data",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "gradientMode": "opacity",
+                "spanNulls": false,
+                "showPoints": "auto",
+                "pointSize": 4,
+                "axisBorderShow": false,
+                "axisGridShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Home"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#67ABFF"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Backup"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#57D3E0"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byType",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisGridShow",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 23,
+          "title": "Solar input voltage",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "timeseries",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_pv1_volts{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "PV 1",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_pv2_volts{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "PV 2",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 78,
+            "w": 12,
+            "h": 7
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "volt",
+              "decimals": 1,
+              "noValue": "No data",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "gradientMode": "opacity",
+                "spanNulls": false,
+                "showPoints": "auto",
+                "pointSize": 4,
+                "axisBorderShow": false,
+                "axisGridShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PV 1"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#FFBE45"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PV 2"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#FF8174"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byType",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisGridShow",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 24,
+          "title": "Solar input current",
+          "description": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "timeseries",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_pv1_amperes{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "PV 1",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            },
+            {
+              "refId": "B",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_pv2_amperes{job=\"$job\",instance=\"$instance\"}",
+              "legendFormat": "PV 2",
+              "instant": false,
+              "range": true,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 78,
+            "w": 12,
+            "h": 7
+          },
+          "options": {
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "amp",
+              "decimals": 1,
+              "noValue": "No data",
+              "custom": {
+                "drawStyle": "line",
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "fillOpacity": 12,
+                "gradientMode": "opacity",
+                "spanNulls": false,
+                "showPoints": "auto",
+                "pointSize": 4,
+                "axisBorderShow": false,
+                "axisGridShow": false
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PV 1"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#FFBE45"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PV 2"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "#FF8174"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byType",
+                  "options": "time"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisGridShow",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 25,
+          "title": "Lifetime solar",
+          "description": "Cumulative counter stored by the inverter.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_pv_lifetime_kwh{job=\"$job\",instance=\"$instance\"} and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)",
+              "legendFormat": "Lifetime solar",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 0,
+            "y": 85,
+            "w": 6,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "kwatth",
+              "decimals": 1,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#FFBE45"
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 26,
+          "title": "Lifetime load",
+          "description": "Cumulative counter stored by the inverter.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_load_lifetime_kwh{job=\"$job\",instance=\"$instance\"} and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)",
+              "legendFormat": "Lifetime load",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 6,
+            "y": 85,
+            "w": 6,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "kwatth",
+              "decimals": 1,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#67ABFF"
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 27,
+          "title": "Lifetime charge",
+          "description": "Cumulative counter stored by the inverter.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_charge_lifetime_kwh{job=\"$job\",instance=\"$instance\"} and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)",
+              "legendFormat": "Lifetime charge",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 12,
+            "y": 85,
+            "w": 6,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "kwatth",
+              "decimals": 1,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#52D4A0"
+              }
+            },
+            "overrides": []
+          }
+        },
+        {
+          "id": 28,
+          "title": "Lifetime discharge",
+          "description": "Cumulative counter stored by the inverter.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "type": "stat",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${prometheus}"
+              },
+              "expr": "srne_discharge_lifetime_kwh{job=\"$job\",instance=\"$instance\"} and (time() - srne_last_success_timestamp_seconds{job=\"$job\",instance=\"$instance\"} < 80)",
+              "legendFormat": "Lifetime discharge",
+              "instant": true,
+              "range": false,
+              "interval": "30s"
+            }
+          ],
+          "gridPos": {
+            "x": 18,
+            "y": 85,
+            "w": 6,
+            "h": 4
+          },
+          "options": {
+            "textMode": "value",
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "reduceOptions": {
+              "calcs": [
+                "last"
+              ],
+              "values": false
+            }
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "kwatth",
+              "decimals": 1,
+              "noValue": "No data",
+              "color": {
+                "mode": "fixed",
+                "fixedColor": "#57D3E0"
+              }
+            },
+            "overrides": []
+          }
+        }
+      ]
+    }
+  ],
+  "graphTooltip": 1,
+  "templating": {
+    "list": [
+      {
+        "name": "prometheus",
+        "label": "Prometheus",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {},
+        "options": [],
+        "refresh": 1
+      },
+      {
+        "name": "job",
+        "label": "Job",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "refresh": 1,
+        "hide": 0,
+        "includeAll": false,
+        "multi": false,
+        "sort": 1,
+        "options": [],
+        "current": {},
+        "definition": "label_values(srne_read_success, job)",
+        "query": {
+          "query": "label_values(srne_read_success, job)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "regex": ""
+      },
+      {
+        "name": "instance",
+        "label": "Inverter",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "refresh": 1,
+        "hide": 0,
+        "includeAll": false,
+        "multi": false,
+        "sort": 1,
+        "options": [],
+        "current": {},
+        "definition": "label_values(srne_read_success{job=\"$job\"}, instance)",
+        "query": {
+          "query": "label_values(srne_read_success{job=\"$job\"}, instance)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "regex": ""
+      },
+      {
+        "name": "boundary",
+        "label": "Local midnight adjustment in seconds",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "refresh": 2,
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "sort": 1,
+        "options": [],
+        "current": {},
+        "definition": "query_result(vector((${__to:date:H} * 3600 + ${__to:date:m} * 60 + 86400 - scalar(floor(vector(${__to} / 60000))) * 60 % 86400) % 86400 + 1))",
+        "query": {
+          "query": "query_result(vector((${__to:date:H} * 3600 + ${__to:date:m} * 60 + 86400 - scalar(floor(vector(${__to} / 60000))) * 60 % 86400) % 86400 + 1))",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "regex": "/\\}\\s+([0-9]+)/"
+      }
+    ]
+  }
+}

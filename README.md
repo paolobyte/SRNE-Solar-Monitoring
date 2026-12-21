@@ -4,6 +4,20 @@ A read-only Prometheus exporter for a single SRNE inverter connected through a S
 
 This is an independent project. The register layout assumes two PV inputs, home load on channel C and Modbus unit 1. Verify the readings against your inverter display before relying on them. Other models and firmware may map registers differently.
 
+## Set up with an AI assistant
+
+Copy this prompt into an AI coding assistant with access to your clone.
+
+> Read this README and help me run the SRNE exporter, Prometheus and Grafana. Check my existing services first. Guide me through entering the logger IP and serial locally in `.env`. Keep them out of chat, logs and Git. Reuse my monitoring stack if available. Keep all endpoints private. Verify `srne_read_success` is 1, check the 36 metrics, then import `grafana/dashboards/srne-solar.json` and confirm the charts show my inverter data.
+
+## Grafana dashboard
+
+Import [srne-solar.json](grafana/dashboards/srne-solar.json) in Grafana and select your Prometheus data source, job and inverter. Use the inverter’s time zone in your browser. Daily summaries use the browser’s UTC offset at the end of the selected range.
+
+![SRNE dashboard with synthetic power, battery and energy data](grafana/dashboards/preview.png)
+
+*Sample data only.* The dashed line estimates unused solar from the highest output at the same time over the preceding seven days. It needs prior readings and can overstate losses on cloudy days.
+
 ## Run with Docker
 
 The machine running Docker needs access to the logger on TCP port 8899. Copy the example and set `LOGGER_IP` to the logger's LAN IPv4 address and `LOGGER_SN` to its decimal serial number. Keep these values private.
