@@ -1,0 +1,153 @@
+# Set srne_metrics_url in your own secrets.yaml. The card never sees the URL.
+input_number:
+  srne_sunny_peak:
+    name: SRNE sunny peak
+    icon: mdi:solar-power
+    min: 0
+    max: 100000
+    step: 10
+    mode: box
+    unit_of_measurement: W
+
+rest:
+  - resource: !secret srne_metrics_url
+    scan_interval: 30
+    timeout: 8
+    sensor:
+      - name: SRNE Solar power
+        unique_id: srne_energy_solar_power
+        device_class: power
+        state_class: measurement
+        unit_of_measurement: "W"
+        value_template: >-
+          {{ (value | regex_findall('(?m)^srne_pv_watts +([0-9eE+.-]+)$') | first | default('') | float(none)) }}
+      - name: SRNE Home load
+        unique_id: srne_energy_home_load
+        device_class: power
+        state_class: measurement
+        unit_of_measurement: "W"
+        value_template: >-
+          {{ (value | regex_findall('(?m)^srne_home_watts +([0-9eE+.-]+)$') | first | default('') | float(none)) }}
+      - name: SRNE Battery power
+        unique_id: srne_energy_battery_power
+        device_class: power
+        state_class: measurement
+        unit_of_measurement: "W"
+        value_template: >-
+          {{ (value | regex_findall('(?m)^srne_battery_watts +([0-9eE+.-]+)$') | first | default('') | float(none)) }}
+      - name: SRNE Grid power
+        unique_id: srne_energy_grid_power
+        device_class: power
+        state_class: measurement
+        unit_of_measurement: "W"
+        value_template: >-
+          {{ (value | regex_findall('(?m)^srne_grid_watts +([0-9eE+.-]+)$') | first | default('') | float(none)) }}
+      - name: SRNE Battery level
+        unique_id: srne_energy_battery_level
+        device_class: battery
+        state_class: measurement
+        unit_of_measurement: "%"
+        value_template: >-
+          {{ (value | regex_findall('(?m)^srne_battery_soc_percent +([0-9eE+.-]+)$') | first | default('') | float(none)) }}
+      - name: SRNE Sample time
+        unique_id: srne_energy_sample_time
+        value_template: >-
+          {{ (value | regex_findall('(?m)^srne_last_success_timestamp_seconds +([0-9eE+.-]+)$') | first | default('') | float(none)) }}
+      - name: SRNE Logger status
+        unique_id: srne_energy_logger_status
+        value_template: >-
+          {{ (value | regex_findall('(?m)^srne_read_success +([0-9eE+.-]+)$') | first | default('') | float(none)) }}
+      - name: SRNE Harvest today
+        unique_id: srne_energy_harvest_today
+        device_class: energy
+        state_class: total_increasing
+        unit_of_measurement: "kWh"
+        value_template: >-
+          {{ (value | regex_findall('(?m)^srne_pv_today_kwh +([0-9eE+.-]+)$') | first | default('') | float(none)) }}
+      - name: SRNE Usage today
+        unique_id: srne_energy_usage_today
+        device_class: energy
+        state_class: total_increasing
+        unit_of_measurement: "kWh"
+        value_template: >-
+          {{ (value | regex_findall('(?m)^srne_load_today_kwh +([0-9eE+.-]+)$') | first | default('') | float(none)) }}
+      - name: SRNE Charged today
+        unique_id: srne_energy_charged_today
+        device_class: energy
+        state_class: total_increasing
+        unit_of_measurement: "kWh"
+        value_template: >-
+          {{ (value | regex_findall('(?m)^srne_charge_today_kwh +([0-9eE+.-]+)$') | first | default('') | float(none)) }}
+      - name: SRNE Discharged today
+        unique_id: srne_energy_discharged_today
+        device_class: energy
+        state_class: total_increasing
+        unit_of_measurement: "kWh"
+        value_template: >-
+          {{ (value | regex_findall('(?m)^srne_discharge_today_kwh +([0-9eE+.-]+)$') | first | default('') | float(none)) }}
+      - name: SRNE Grid to home today
+        unique_id: srne_energy_grid_to_home_today
+        device_class: energy
+        state_class: total_increasing
+        unit_of_measurement: "kWh"
+        value_template: >-
+          {{ (value | regex_findall('(?m)^srne_grid_to_load_today_kwh +([0-9eE+.-]+)$') | first | default('') | float(none)) }}
+      - name: SRNE Export today
+        unique_id: srne_energy_export_today
+        device_class: energy
+        state_class: total_increasing
+        unit_of_measurement: "kWh"
+        value_template: >-
+          {{ (value | regex_findall('(?m)^srne_grid_export_today_kwh +([0-9eE+.-]+)$') | first | default('') | float(none)) }}
+      - name: SRNE Harvest total
+        unique_id: srne_energy_harvest_total
+        device_class: energy
+        state_class: total_increasing
+        unit_of_measurement: "kWh"
+        value_template: >-
+          {{ (value | regex_findall('(?m)^srne_pv_lifetime_kwh +([0-9eE+.-]+)$') | first | default('') | float(none)) }}
+      - name: SRNE Usage total
+        unique_id: srne_energy_usage_total
+        device_class: energy
+        state_class: total_increasing
+        unit_of_measurement: "kWh"
+        value_template: >-
+          {{ (value | regex_findall('(?m)^srne_load_lifetime_kwh +([0-9eE+.-]+)$') | first | default('') | float(none)) }}
+      - name: SRNE Potential unused solar
+        unique_id: srne_energy_potential_unused_solar
+        device_class: power
+        state_class: measurement
+        unit_of_measurement: "W"
+        value_template: >-
+          {% set peak = states('input_number.srne_sunny_peak') | float(0) %}
+          {% set t = (value | regex_findall('(?m)^srne_last_success_timestamp_seconds +([0-9eE+.-]+)$') | first | default('') | float(none)) %}
+          {% set ok = (value | regex_findall('(?m)^srne_read_success +([0-9eE+.-]+)$') | first | default('') | float(none)) %}
+          {% set soc = (value | regex_findall('(?m)^srne_battery_soc_percent +([0-9eE+.-]+)$') | first | default('') | float(none)) %}
+          {% set pv = (value | regex_findall('(?m)^srne_pv_watts +([0-9eE+.-]+)$') | first | default('') | float(none)) %}
+          {% set grid = (value | regex_findall('(?m)^srne_grid_watts +([0-9eE+.-]+)$') | first | default('') | float(none)) %}
+          {% set battery = (value | regex_findall('(?m)^srne_battery_watts +([0-9eE+.-]+)$') | first | default('') | float(none)) %}
+          {% if peak <= 0 or ok != 1 or none in [t, soc, pv, grid, battery] or not (-15 <= as_timestamp(now()) - t < 80) %}
+            {{ none }}
+          {% elif soc >= 99 and pv > 0 and grid | abs <= 50 and battery | abs <= 50 %}
+            {% set local = as_local(as_datetime(t)) %}
+            {% set hour = local.hour + local.minute / 60 + local.second / 3600 %}
+            {{ [0, peak * cos((hour - 12) * pi / 12) - pv] | max | round(0) }}
+          {% else %}
+            0
+          {% endif %}
+
+# Optional Entity State widget for the Android Companion App.
+template:
+  - sensor:
+      - name: SRNE Battery Status
+        unique_id: srne_energy_battery_status
+        icon: mdi:home-battery-outline
+        state: >-
+          {% set pct = states('sensor.srne_battery_level') | float(none) %}
+          {% set watts = states('sensor.srne_battery_power') | float(none) %}
+          {% set age = as_timestamp(now()) - states('sensor.srne_sample_time') | float(0) %}
+          {% if states('sensor.srne_logger_status') | int(0) != 1 or not (-15 <= age < 80) or pct is none or watts is none %}
+            No fresh data
+          {% else %}
+            {{ pct | int }}%{{ ' · Full' if pct >= 99 else '' }} · {{ 'Charging' if watts < 0 else 'Discharging' if watts > 0 else 'Idle' }}
+          {% endif %}

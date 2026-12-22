@@ -8,7 +8,7 @@ This is an independent project. The register layout assumes two PV inputs, home 
 
 Copy this prompt into an AI coding assistant with access to your clone.
 
-> Read this README and help me run the SRNE exporter, Prometheus and Grafana. Check my existing services first. Guide me through entering the logger IP and serial locally in `.env`. Keep them out of chat, logs and Git. Reuse my monitoring stack if available. Keep all endpoints private. Verify `srne_read_success` is 1, check the 36 metrics, then import `grafana/dashboards/srne-solar.json` and confirm the charts show my inverter data.
+> Read this README and help me run the SRNE exporter, Prometheus and Grafana. Check my existing services first. Guide me through entering the logger IP and serial locally in `.env`. Keep them out of chat, logs and Git. Reuse my monitoring stack if available. Keep all endpoints private. Verify `srne_read_success` is 1, check the 36 metrics, then import `grafana/dashboards/srne-solar.json` and confirm the charts show my inverter data. If I use Home Assistant, follow `home-assistant/README.md` to add its dashboard.
 
 ## Grafana dashboard
 
@@ -17,6 +17,12 @@ Import [srne-solar.json](grafana/dashboards/srne-solar.json) in Grafana and sele
 ![SRNE dashboard with synthetic power, battery and energy data](grafana/dashboards/preview.png)
 
 *Sample data only.* The dashed line estimates unused solar from the highest output at the same time over the preceding seven days. It needs prior readings and can overstate losses on cloudy days.
+
+## Home Assistant
+
+The [Home Assistant dashboard](home-assistant/README.md) connects directly to the exporter and shows 3D power flow, battery history, and daily and monthly summaries. See the [desktop](home-assistant/preview.png) and [phone](home-assistant/mobile.png) previews with sample data.
+
+<img src="home-assistant/preview.png" width="660" alt="Home Assistant solar dashboard with simulated power flow and battery history">
 
 ## Run with Docker
 

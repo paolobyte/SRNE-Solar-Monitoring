@@ -1,0 +1,7 @@
+title: Solar energy
+views:
+  - title: Home energy
+    path: energy
+    type: panel
+    cards:
+      - type: custom:srne-energy-card
